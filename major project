@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linguavox - AI TTS & Summarizer</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #1a73e8, #2196f3);
+      color: black;
+    }
+
+    /* Navbar */
+    nav {
+      background: rgba(255, 255, 255, 0.95);
+      color: black;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      border-bottom: 2px solid #ddd;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    nav h2 { margin: 0; font-size: 24px; }
+    nav .nav-buttons button {
+      margin-left: 15px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+    nav .btn-login { background: #eee; color: black; }
+    nav .btn-login:hover { background: #ccc; }
+    nav .btn-signup { background: #ff9800; color: white; }
+    nav .btn-signup:hover { background: #e68900; }
+    nav .btn-convert { background: #1a73e8; color: white; }
+    nav .btn-convert:hover { background: #1558b0; }
+
+    /* Hero/About */
+    .hero {
+      text-align: center;
+      padding: 120px 20px;
+    }
+    .hero h1 { font-size: 3rem; margin-bottom: 10px; }
+    .hero p { font-size: 1.2rem; max-width: 800px; margin: auto; }
+
+    /* Hidden Main Section */
+    .hidden { display: none; }
+    .container {
+      display: flex;
+      justify-content: center;
+      padding: 50px 20px;
+    }
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 900px;
+      box-shadow: 0px 8px 20px rgba(0,0,0,0.2);
+      color: black;
+    }
+    .card h2 { text-align: center; margin-bottom: 20px; }
+    textarea, input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    button.action-btn {
+      padding: 10px 20px;
+      margin: 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-convert-main { background: #1a73e8; color: white; }
+    .btn-summarize { background: #ff9800; color: white; }
+    .btn-download { background: #eee; color: black; }
+
+    /* Modal Styling */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0px 8px 20px rgba(0,0,0,0.3);
+    }
+    .modal-content h2 { margin-top: 0; }
+    .close {
+      float: right;
+      font-size: 22px;
+      cursor: pointer;
+      color: red;
+    }
+
+    footer {
+      background: rgba(0,0,50,0.9);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <h2>Linguavox</h2>
+    <div class="nav-buttons">
+      <button class="btn-login" onclick="openModal('loginModal')">Login</button>
+      <button class="btn-signup" onclick="openModal('signupModal')">Sign Up</button>
+      <button class="btn-convert" onclick="showMain()">Convert</button>
+    </div>
+  </nav>
+
+  <!-- Hero/About -->
+  <div class="hero">
+    <h1>Welcome to Linguavox</h1>
+    <p>
+      Linguavox is an AI-powered platform that converts text into natural-sounding speech,
+      supports multiple languages, personalizes voices, and even summarizes large text blocks
+      for faster understanding. Upload URLs, documents, or paste text and let AI do the rest.
+    </p>
+  </div>
+
+  <!-- Hidden Conversion Tool -->
+  <div class="container hidden" id="mainSection">
+    <div class="card">
+      <h2>Text-to-Speech & Summarizer</h2>
+      <textarea id="textInput" placeholder="Enter or paste text..."></textarea>
+      <input type="url" id="urlInput" placeholder="Paste URL here..." onchange="fetchURL()">
+      <input type="file" id="fileInput" accept=".txt">
+
+      <select id="languageSelect">
+        <option value="en-US">English (US)</option>
+        <option value="es-ES">Spanish</option>
+        <option value="fr-FR">French</option>
+        <option value="de-DE">German</option>
+        <option value="hi-IN">Hindi</option>
+      </select>
+      <select id="voiceSelect">
+        <option value="default">Default</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+      <select id="formatSelect">
+        <option value="mp3">MP3</option>
+        <option value="wav">WAV</option>
+      </select>
+
+      <div>
+        <button class="action-btn btn-convert-main" onclick="convertText()">▶ Convert & Play</button>
+        <button class="action-btn btn-summarize" onclick="summarizeText()">📝 Summarize</button>
+        <button class="action-btn btn-download" onclick="downloadAudio()">⬇ Download</button>
+      </div>
+
+      <audio id="audioPlayer" controls></audio>
+      <textarea id="summaryOutput" placeholder="Summary will appear here..." readonly></textarea>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('loginModal')">&times;</span>
+      <h2>Login</h2>
+      <input type="text" placeholder="Username">
+      <input type="password" placeholder="Password">
+      <button class="btn-login">Login</button>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div class="modal" id="signupModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('signupModal')">&times;</span>
+      <h2>Sign Up</h2>
+      <input type="text" placeholder="Full Name">
+      <input type="email" placeholder="Email">
+      <input type="password" placeholder="Password">
+      <button class="btn-signup">Create Account</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    © 2025 Linguavox • AI Text-to-Speech & Summarization Platform
+  </footer>
+
+  <script>
+    // Show Main Section
+    function showMain() {
+      document.getElementById("mainSection").classList.remove("hidden");
+      window.scrollTo(0, document.getElementById("mainSection").offsetTop);
+    }
+
+    // Modals
+    function openModal(id) { document.getElementById(id).style.display = "flex"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+    // File Upload
+    document.getElementById("fileInput").addEventListener("change", function(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => document.getElementById("textInput").value = e.target.result;
+        reader.readAsText(file);
+      }
+    });
+
+    // URL Fetch
+    async function fetchURL() {
+      const url = document.getElementById("urlInput").value;
+      if (url) {
+        try {
+          const response = await fetch(url);
+          const text = await response.text();
+          document.getElementById("textInput").value = text.slice(0, 2000);
+        } catch {
+          alert("Failed to fetch URL content.");
+        }
+      }
+    }
+
+    // Convert to Speech
+    function convertText() {
+      const text = document.getElementById("textInput").value;
+      const language = document.getElementById("languageSelect").value;
+      if (!text) { alert("Please enter some text!"); return; }
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = language;
+      const voices = speechSynthesis.getVoices();
+      const voiceSelect = document.getElementById("voiceSelect").value;
+      if (voiceSelect !== "default") {
+        const selectedVoice = voices.find(v =>
+          (voiceSelect === "male" && v.name.toLowerCase().includes("male")) ||
+          (voiceSelect === "female" && v.name.toLowerCase().includes("female"))
+        );
+        if (selectedVoice) utterance.voice = selectedVoice;
+      }
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utterance);
+    }
+
+    // Summarization (basic demo)
+    function summarizeText() {
+      const text = document.getElementById("textInput").value;
+      if (!text) { alert("Please enter or load some text!"); return; }
+      const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+      document.getElementById("summaryOutput").value = sentences.slice(0, 3).join(" ");
+    }
+
+    function downloadAudio() {
+      alert("Download requires backend integration (e.g., Google TTS).");
+    }
+
+    window.speechSynthesis.onvoiceschanged = () => {};
+  </script>
+
+</body>
+</html>
